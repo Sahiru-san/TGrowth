@@ -468,3 +468,34 @@
   window.addEventListener("beforeunload", saveGame);
   requestAnimationFrame(tick);
 })();
+
+function handleAppPause() {
+  // 1. Save your current game state immediately
+  if (typeof saveGame === 'function') {
+    saveGame();
+  }
+
+  // 2. Suspend the Web Audio API context so sound stops immediately
+  if (typeof audioCtx !== 'undefined' && audioCtx && audioCtx.state === 'running') {
+    audioCtx.suspend();
+  }
+}
+
+function handleAppResume() {
+  // Resume audio when the user switches back to the game
+  if (typeof audioCtx !== 'undefined' && audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    handleAppPause();
+  } else {
+    handleAppResume();
+  }
+});
+
+// Extra safety nets for Android back/exit gestures
+window.addEventListener('pagehide', handleAppPause);
+window.addEventListener('beforeunload', handleAppPause);
