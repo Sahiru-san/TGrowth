@@ -1,0 +1,35 @@
+name: Build TGrowth Windows EXE
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install dependencies & sync Capacitor
+        run: |
+          npm install
+          npx cap sync @capawesome/capacitor-electron
+
+      - name: Build Windows Installer (EXE)
+        working-directory: electron
+        run: |
+          npm install
+          npm run electron:pack
+
+      - name: Upload Windows EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TGrowth-v1.0-windows-exe
+          path: electron/dist/*.exe

@@ -13,7 +13,8 @@
   "dependencies": {
     "@capacitor/android": "^9.2.1",
     "@capacitor/cli": "^9.2.1",
-    "@capacitor/core": "^9.2.1"
+    "@capacitor/core": "^9.2.1",
+    "@capawesome/capacitor-electron": "^0.2.3"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0"
