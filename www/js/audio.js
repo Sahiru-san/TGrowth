@@ -98,6 +98,18 @@ TGrowth.AudioEngine = class AudioEngine {
     }
   }
 
+  pause() {
+    if (this.ctx && this.ctx.state === "running") {
+      this.ctx.suspend().catch(() => {});
+    }
+  }
+
+  resume() {
+    if (this.ctx && this.enabled && this.ctx.state === "suspended") {
+      this.ctx.resume().catch(() => {});
+    }
+  }
+
   update(weather) {
     if (!this.ctx || !this.enabled) return;
     const now = this.ctx.currentTime;
