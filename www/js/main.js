@@ -393,12 +393,32 @@
   speciesBtn.addEventListener("click", openSpeciesPicker);
   replantBtn.addEventListener("click", openSpeciesPicker);
   closeModalBtn.addEventListener("click", () => speciesModal.classList.add("hidden"));
-  
+
   aboutBtn.addEventListener("click", () => aboutModal.classList.remove("hidden"));
   closeAboutBtn.addEventListener("click", () => aboutModal.classList.add("hidden"));
   aboutModal.addEventListener("click", e => {
     if (e.target === aboutModal) aboutModal.classList.add("hidden");
   });
+
+  // --- App Lifecycle: Pause Audio & Save State on Background / Exit ---
+  function handleAppPause() {
+    saveGame();
+    audio.pause();
+  }
+
+  function handleAppResume() {
+    audio.resume();
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      handleAppPause();
+    } else {
+      handleAppResume();
+    }
+  });
+  window.addEventListener("pagehide", handleAppPause);
+  window.addEventListener("beforeunload", handleAppPause);
 
   // --- Main Loop ---
   let lastFrame = performance.now();
@@ -465,37 +485,5 @@
     requestAnimationFrame(tick);
   }
 
-  window.addEventListener("beforeunload", saveGame);
   requestAnimationFrame(tick);
 })();
-
-function handleAppPause() {
-  // 1. Save your current game state immediately
-  if (typeof saveGame === 'function') {
-    saveGame();
-  }
-
-  // 2. Suspend the Web Audio API context so sound stops immediately
-  if (typeof audioCtx !== 'undefined' && audioCtx && audioCtx.state === 'running') {
-    audioCtx.suspend();
-  }
-}
-
-function handleAppResume() {
-  // Resume audio when the user switches back to the game
-  if (typeof audioCtx !== 'undefined' && audioCtx && audioCtx.state === 'suspended') {
-    audioCtx.resume();
-  }
-}
-
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    handleAppPause();
-  } else {
-    handleAppResume();
-  }
-});
-
-// Extra safety nets for Android back/exit gestures
-window.addEventListener('pagehide', handleAppPause);
-window.addEventListener('beforeunload', handleAppPause);
